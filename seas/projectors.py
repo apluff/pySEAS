@@ -105,11 +105,13 @@ class _FastICA(Projector):
                  n_components: int | None = None, 
                  svd_multiplier: float | None = 5, 
                  max_iter: int = 1000,
-                 estimator: str | None = 'svd') -> None:
+                 estimator: str | None = 'svd',
+                 random_state: str = 1000) -> None:
         self.n_components = n_components
         self.svd_multiplier = svd_multiplier
         self.max_iter = max_iter
         self.estimator = estimator
+        self.random_state = random_state
 
     def preprocess(self, vector: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
             mean = np.mean(vector, 0).flatten()
@@ -122,10 +124,10 @@ class _FastICA(Projector):
                 n_components: int,
                 w_init: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         print('\nCalculating ICA with', n_components, 'components...')
-        ica = FastICA(n_components = n_components,
-                    max_iter = self.max_iter,
-                    random_state = 1000,
-                    w_init = w_init,
+        ica = FastICA(n_components=n_components,
+                    max_iter=self.max_iter,
+                    random_state=self.random_state,
+                    w_init=w_init,
                     )
         try:
             eig_vec = ica.fit_transform(vector)  # Eigenbrains
@@ -148,12 +150,14 @@ class _PicardICA(Projector):
                  svd_multiplier: float | None = 5, 
                  max_iter: int = 1000,
                  estimator: str | None = 'svd',
-                 ortho: bool = False) -> None:
+                 ortho: bool = False,
+                 random_state: int = 1000) -> None:
         self.n_components = n_components
         self.svd_multiplier = svd_multiplier
         self.max_iter = max_iter
         self.estimator = estimator
         self.ortho = ortho
+        self.random_state = random_state
 
     def preprocess(self, vector: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         mean = np.mean(vector, 0).flatten()
@@ -168,7 +172,7 @@ class _PicardICA(Projector):
         print('\nCalculating ICA with', n_components, 'components...')
         ica = Picard(n_components=n_components,
                         max_iter=self.max_iter,
-                        random_state=1000,
+                        random_state=self.random_state,
                         w_init=w_init,
                         ortho=self.ortho,
                         )
@@ -210,11 +214,13 @@ class _NMF(Projector):
                  n_components: int | None = None, 
                  svd_multiplier: float | None = 5, 
                  max_iter: int = 1000,
-                 estimator: str | None = 'svd') -> None:
+                 estimator: str | None = 'svd',
+                 random_state: int = 1000) -> None:
         self.n_components = n_components
         self.svd_multiplier = svd_multiplier
         self.max_iter = max_iter
         self.estimator = estimator
+        self.random_state = random_state
 
     def preprocess(self, vector: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         mean = np.mean(vector, 0).flatten()
@@ -229,7 +235,7 @@ class _NMF(Projector):
         print('\nCalculating NMF with', n_components, 'components...')
         nmf = NMF(n_components=n_components,
                     max_iter=self.max_iter,
-                    random_state=1000)
+                    random_state=self.random_state)
         try:
             eig_vec = nmf.fit_transform(vector)  # Eigenbrains
         except ValueError:
