@@ -486,6 +486,8 @@ def projection_loop(vector: np.ndarray,
     increased_cutoff = 0
     while underdecomposed:
         print('\nCalculating ICA with', n_components, 'components...')
+        if w_init is not None:
+            w_init = w_init[:n_components, :n_components]
         eig_vec, eig_mix = projector.project(vector, n_components, w_init)
 
         # Calculate noise
