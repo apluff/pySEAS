@@ -5,7 +5,7 @@ import tifffile as tif
 import matplotlib.pyplot as plt
 from seas.ica import Input, Config, rebuild_residuals
 
-TEST_BRANCH="ica-refactor"
+TEST_BRANCH="refactor"
 TEST_VIDEO="/QRISdata/Q5451/derivatives/sub-201_species-ftd_id-U2631h_age-P34/ses-01_date-20260605/funcimg/sub-201_ses-01_age-P34_rec-baseline_run-01_comp-014_crop-LH_video-dfof.tif"
 TEST_FPS=7.5
 TEST_MASK="/QRISdata/Q5451/derivatives/sub-201_species-ftd_id-U2631h_age-P34/ses-01_date-20260605/funcimg/sub-201_ses-01_age-P34_rec-baseline_run-01_comp-014_crop-LH_image-cropmask.tif"
@@ -24,7 +24,7 @@ def load_data(video: str, fps: float, mask: str) -> Input:
             print(f"Video is a 1300s recording, calculating 50s buffer @ {fps}fps.")
             buffer_frames = int(50*fps)
             print(f"Clipping ends by {buffer_frames} frames.")
-            video_data = video_data[buffer_frames : t-buffer_frames]
+            video_data = video_data[buffer_frames : 1500]
             t_new = video_data.shape[0]
             print(f"New video frames is: {t_new}")
     except FileNotFoundError:
@@ -119,7 +119,7 @@ def save_video(video_data: np.ndarray, outpath: str) -> None:
 def main(video, fps, max_iter, mask, outpath, test_projector) -> None:
     print(f'Running ica test with branch: {TEST_BRANCH}')
     match TEST_BRANCH:
-        case "ica-refactor":
+        case "refactor":
             input = load_data(video, fps, mask)
             config = Config(n_components=None,
                             calc_residuals=False,
