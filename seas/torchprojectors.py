@@ -16,11 +16,13 @@ class _AMICA(Projector):
                  n_components: int | None = None, 
                  svd_multiplier: float | None = 5, 
                  max_iter: int = 1000,
-                 estimator: str | None = 'svd') -> None:
+                 estimator: str | None = 'svd',
+                 random_state: int = 1000) -> None:
         self.n_components = n_components
         self.svd_multiplier = svd_multiplier
         self.max_iter = max_iter
         self.estimator = estimator
+        self.random_state = random_state
             
     def preprocess(self, vector: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         mean = np.mean(vector, 0).flatten()
@@ -36,7 +38,7 @@ class _AMICA(Projector):
         ica = AMICA(
                 n_components=n_components,
                 max_iter=self.max_iter,
-                random_state=1000,
+                random_state=self.random_state,
                 w_init=w_init,
                 device='cuda',
                 do_newton=False,
@@ -61,11 +63,13 @@ class _torchNMF(Projector):
                  n_components: int | None = None, 
                  svd_multiplier: float | None = 5, 
                  max_iter: int = 1000,
-                 estimator: str | None = 'svd') -> None:
+                 estimator: str | None = 'svd',
+                 random_state: int = 1000) -> None:
         self.n_components = n_components
         self.svd_multiplier = svd_multiplier
         self.max_iter = max_iter
         self.estimator = estimator
+        self.random_state = random_state
 
     def preprocess(self, vector: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         mean = np.mean(vector, 0).flatten()
@@ -84,7 +88,11 @@ class _torchNMF(Projector):
 
         # Calculate decomposition
         print('\nCalculating NMF on CUDA with', n_components, 'components...')
-        W, H = _initialize_nmf(vector.T, n_components, random_state=1000)
+        W, H = _initialize_nmf(
+                vector.T, 
+                n_components, 
+                random_state=self.random_state
+                )
         torch_vector = torch.from_numpy(vector)
         torch_vector = torch_vector.t().cuda()
         nmf = torchnmf.nmf.NMF(

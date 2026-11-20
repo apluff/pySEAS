@@ -87,6 +87,8 @@ class Config:
     max_iter: int = 1000
     projector: str = 'fastica'
     estimator: str | None = 'svd'
+    random_state: int | None = 1000
+    random_init: bool = False
 
     def __post_init__(self):
         valid_projectors = [
@@ -335,7 +337,8 @@ def save_project_metadata(
         projector: str,
         estimator: str | None,
         n_components: int,
-        time_elapsed: float
+        time_elapsed: float,
+        random_state: int | None = 1000,
         ) -> dict:
     # Save filter metadata information about how and when movie was filtered 
     # in dictionary.
@@ -349,6 +352,7 @@ def save_project_metadata(
     project_meta['n_components'] = n_components
     project_meta['projector'] = projector
     project_meta['estimator'] = estimator
+    project_meta['random_state'] = random_state
     return project_meta
 
 
@@ -477,6 +481,8 @@ def projection_loop(vector: np.ndarray,
                 config.estimator,
                 )
         svd_cutoff = n_components
+        if config.random_init:
+            w_init = None
     else:
         n_components = config.n_components
         w_init = None
@@ -485,7 +491,6 @@ def projection_loop(vector: np.ndarray,
     underdecomposed = True # To init loop
     increased_cutoff = 0
     while underdecomposed:
-        print('\nCalculating ICA with', n_components, 'components...')
         if w_init is not None:
             w_init = w_init[:n_components, :n_components]
         eig_vec, eig_mix = projector.project(vector, n_components, w_init)
@@ -525,6 +530,7 @@ def get_projector(config: Config) -> Projector:
                     svd_multiplier=config.svd_multiplier, 
                     max_iter=config.max_iter,
                     estimator=config.estimator,
+                    random_state=config.random_state,
                     )
         case 'picard':
             calculator = _PicardICA(
@@ -532,6 +538,7 @@ def get_projector(config: Config) -> Projector:
                     svd_multiplier=config.svd_multiplier,
                     max_iter=config.max_iter,
                     estimator=config.estimator,
+                    random_state=config.random_state,
                     )
         case 'picard-orth':
             calculator = _PicardICA(
@@ -540,6 +547,7 @@ def get_projector(config: Config) -> Projector:
                     max_iter=config.max_iter,
                     estimator=config.estimator,
                     ortho=True,
+                    random_state=config.random_state,
                     )
         case 'amica':
             from seas.torchprojectors import _AMICA
@@ -548,6 +556,7 @@ def get_projector(config: Config) -> Projector:
                     svd_multiplier=config.svd_multiplier,
                     max_iter=config.max_iter,
                     estimator=config.estimator,
+                    random_state=config.random_state,
                     )
         case 'nmf':
             calculator = _NMF(
@@ -555,6 +564,7 @@ def get_projector(config: Config) -> Projector:
                     svd_multiplier=config.svd_multiplier,
                     max_iter=config.max_iter,
                     estimator=config.estimator,
+                    random_state=config.random_state,
                     )
         case 'torchnmf':
             from seas.torchprojectors import _torchNMF
@@ -563,6 +573,7 @@ def get_projector(config: Config) -> Projector:
                     svd_multiplier=config.svd_multiplier,
                     max_iter=config.max_iter,
                     estimator=config.estimator,
+                    random_state=config.random_state,
                     )
         case 'svd':
             calculator = _SVD()
