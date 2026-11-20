@@ -69,13 +69,13 @@ def save_data(components: dict, outpath: str) -> None:
     f.save(components)
 
 
-def main(video, mask, fps, dfof_window_sec, max_iter, outpath, seed) -> None:
+def main(video, mask, fps, dfof_window_sec, max_iter, outpath, seed, algo) -> None:
     input = load_data(video, mask, fps, dfof_window_sec)
     config = Config(n_components=None,
             calc_residuals=False,
             crop_excess_noise=True, 
             max_iter=max_iter,
-            projector='fastica',
+            projector=algo,
             estimator='svd',
             random_state=seed,
             random_init=True,
@@ -92,5 +92,6 @@ if __name__ == '__main__':
     max_iter = int(sys.argv[5]) # Max iterations for ICA
     outpath = sys.argv[6]
     seed = int(sys.argv[7])
+    algo = sys.argv[8]
     
-    main(video, mask, fps, dfof_window_sec, max_iter, outpath, seed)
+    main(video, mask, fps, dfof_window_sec, max_iter, outpath, seed, algo)

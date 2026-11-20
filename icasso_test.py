@@ -1,13 +1,17 @@
 import pathlib
 import seas
+import seas.validation
 
 TEST_DIR=pathlib.Path("/scratch/user/s4296607/")
-TEST_STEM=pathlib.Path("sub-201_ses-01_age-P34_rec-baseline_run-01_comp-014_crop-LH")
-TEST_CONCENSUS=pathlib.Path("/scratch/user/s4296607/sub-201_ses-01_age-P34_rec-baseline_run-01_comp-014_crop-LH_ica-consensus.hdf5")
-TEST_STATS=pathlib.Path("/scratch/user/s4296607/sub-201_ses-01_age-P34_rec-baseline_run-01_comp-014_crop-LH_ica-validation.hdf5")
-TEST_PLOT=pathlib.Path("/scratch/user/s4296607/sub-201_ses-01_age-P34_rec-baseline_run-01_comp-014_crop-LH_plot-icavalidation.png")
+TEST_STEM="sub-201_ses-01_age-P34_rec-baseline_run-01_comp-014_crop-LH"
+TEST_CONCENSUS="/scratch/user/s4296607/sub-201_ses-01_age-P34_rec-baseline_run-01_comp-014_crop-LH_ica-consensus.hdf5"
+TEST_STATS="/scratch/user/s4296607/sub-201_ses-01_age-P34_rec-baseline_run-01_comp-014_crop-LH_ica-validation.hdf5"
+TEST_PLOT="/scratch/user/s4296607/sub-201_ses-01_age-P34_rec-baseline_run-01_comp-014_crop-LH_plot-icavalidation.png"
 
-runs = TEST_DIR.glob(TEST_STEM + "_ica-test_seed-*.hdf5")
+filepaths = sorted(list(TEST_DIR.glob(TEST_STEM + "_ica-test_seed-*.hdf5")))
+runs = [str(path) for path in filepaths]
+print("Found files for validation:")
+print(runs)
 validation, consensus = seas.validation.bootstrap_ica_components(
         filepaths=runs,
         build_consensus_dict = True,        
