@@ -37,6 +37,7 @@ def plot_component(components: dict, index: List[int]) -> None:
         #plt.show()
         plt.savefig("/home/apluff/dev/test_data/fig_out/sub-201_base1_nmfcomp-" + str(i) + ".png")
 
+
 def plot_pixel_variance(video_data: np.ndarray, roimask: np.ndarray) -> None:
     boolmask = roimask.astype(np.bool)
     # maskind = np.where(roimask.flat == 1)
@@ -51,6 +52,7 @@ def plot_pixel_variance(video_data: np.ndarray, roimask: np.ndarray) -> None:
     ax2.hist(var_map.flatten(), bins='fd', log=False)
     fig.suptitle("Residual variance map")
     plt.show
+
 
 def component_MSE(input: Input,
                   components: dict,
