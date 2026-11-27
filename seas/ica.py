@@ -1185,29 +1185,76 @@ def approximate_svd_linearity_transition(eig_val: np.ndarray):
     return transition
 
 
-def unflip_components(components: dict) -> dict:
+def compute_component_flips(components):
     # Track component orientation and ensure positive spatial patterns
-    n_components = components["n_components"]
-    eig_vec = np.zeros_like(components["eig_vec"])
-    eig_mix = np.zeros_like(components["eig_mix"])
-    flipped = np.ones(n_components)
-    
+    n_components = components['n_components']
+    eig_vec = components['eig_vec']
+    flipped = np.ones(n_components) # Init
+
     for i in range(n_components):
         # Find the index of maximum absolute value
-        max_idx = np.argmax(np.abs(components["eig_vec"][:, i]))
+        max_idx = np.argmax(np.abs(eig_vec[:, i]))
         # If that maximum value is negative, flip the component
-        if components["eig_vec"][max_idx, i] < 0:
-            eig_vec[:, i] = -1 * components["eig_vec"][:, i]
-            eig_mix[:, i] = -1 * components["eig_mix"][:, i]
+        if eig_vec[max_idx, i] < 0:
             flipped[i] = -1
 
-        output = {}
-        output['eig_vec'] = eig_vec
-        output['eig_mix'] = eig_mix
-        output['timecourses'] = eig_mix.T
-        output['flipped'] = flipped
+    return flipped
 
-        return output
+
+# def unflip_components(components: dict) -> dict:
+#     # Track component orientation and ensure positive spatial patterns
+#     n_components = components["n_components"]
+#     eig_vec = np.zeros_like(components["eig_vec"])
+#     eig_mix = np.zeros_like(components["eig_mix"])
+#     flipped = np.ones(n_components)
+    
+#     for i in range(n_components):
+#         # Find the index of maximum absolute value
+#         max_idx = np.argmax(np.abs(components["eig_vec"][:, i]))
+#         # If that maximum value is negative, flip the component
+#         if components["eig_vec"][max_idx, i] < 0:
+#             eig_vec[:, i] = -1 * components["eig_vec"][:, i]
+#             eig_mix[:, i] = -1 * components["eig_mix"][:, i]
+#             flipped[i] = -1
+
+#         output = {}
+#         output['eig_vec'] = eig_vec
+#         output['eig_mix'] = eig_mix
+#         output['timecourses'] = eig_mix.T
+#         output['flipped'] = flipped
+
+#     return output
+
+def unflip_components(components):
+    # Track component orientation and ensure positive spatial patterns
+    if 'components_are_flipped' not in components.keys():
+        components_are_flipped = False
+    else:
+        components_are_flipped = components['components_are_flipped']
+
+    eig_vec = components['eig_vec']
+    eig_mix = components['eig_mix']
+    output = {}
+
+    if components_are_flipped:
+        print("Components are already flipped, skipping process.")
+        return None
+    else:
+        try:
+            flipped = components['flipped']
+        except KeyError:
+            flipped = compute_component_flips(components)
+            output['flipped'] = flipped
+
+    flip_vec = eig_vec * flipped
+    flip_mix = eig_mix * flipped
+
+    output['eig_vec'] = flip_vec
+    output['eig_mix'] = flip_mix
+    output['timecourses'] = flip_mix.T
+    output['components_are_flipped'] = True
+
+    return output
 
 
 def crop_excess_noise(components: dict) -> dict:
@@ -1824,54 +1871,6 @@ def normalise_components(components: dict) -> dict | None:
     output['eig_mix'] = norm_mix
     output['timecourses'] = norm_mix.T
     output['components_are_normalised'] = True
-
-    return output
-
-
-def compute_component_flips(components):
-    # Track component orientation and ensure positive spatial patterns
-    n_components = components['n_components']
-    eig_vec = components['eig_vec']
-    flipped = np.ones(n_components) # Init
-
-    for i in range(n_components):
-        # Find the index of maximum absolute value
-        max_idx = np.argmax(np.abs(eig_vec[:, i]))
-        # If that maximum value is negative, flip the component
-        if eig_vec[max_idx, i] < 0:
-            flipped[i] = -1
-
-    return flipped
-
-
-def unflip_components(components):
-    # Track component orientation and ensure positive spatial patterns
-    if 'components_are_flipped' not in components.keys():
-        components_are_flipped = False
-    else:
-        components_are_flipped = components['components_are_flipped']
-
-    eig_vec = components['eig_vec']
-    eig_mix = components['eig_mix']
-    output = {}
-
-    if components_are_flipped:
-        print("Components are already flipped, skipping process.")
-        return None
-    else:
-        try:
-            flipped = components['flipped']
-        except KeyError:
-            flipped = compute_component_flips(components)
-            output['flipped'] = flipped
-
-    flip_vec = eig_vec * flipped
-    flip_mix = eig_mix * flipped
-
-    output['eig_vec'] = flip_vec
-    output['eig_mix'] = flip_mix
-    output['timeseries'] = flip_mix.T
-    output['components_are_flipped'] = True
 
     return output
 
