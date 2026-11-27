@@ -416,9 +416,10 @@ def project(input: Input, config: Config) -> dict:
             )
 
     # Sort components sort components before cropping noise 
-    sorted_components = sort_components(components=components, 
-                                        sort_by='timecourse_std'
-                                        )
+    sorted_components = sort_components(
+            components=components, 
+            sort_by='timecourse_std'
+            )
     components.update(sorted_components)
 
     # Crop excess noise components from record
@@ -430,8 +431,8 @@ def project(input: Input, config: Config) -> dict:
         print('Noise retention enabled. Not cropping excess noise.')
     
     # Flip inverted components
-    #flipped_components = unflip_components(components)
-    #components.update(flipped_components)
+    flipped_components = unflip_components(components)
+    components.update(flipped_components)
 
     # Lastly, calculate residuals
     if config.calc_residuals:
@@ -1266,7 +1267,7 @@ def sort_components(components: dict | None = None,
     eig_mix = eig_mix[:, ev_sort][:, ::-1]
     timecourses = eig_mix.T
     noise_components = noise[ev_sort][::-1]
-    lag1 = [ev_sort][::-1]
+    lag1 = lag1[ev_sort][::-1]
     lag1_full = lag1_full[ev_sort][::-1]
 
     output = {}
