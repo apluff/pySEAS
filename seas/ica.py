@@ -388,26 +388,6 @@ def project(input: Input, config: Config) -> dict:
     projection = projection_loop(vector, calculator, config)
     t = timer() - t0
     print('Data projection took: {0} sec'.format(t))
-
-    # components = Components(eig_vec=projection.eig_vec,
-    #                         eig_mix=projection.eig_mix,
-    #                         n_components=projection.n_components,
-    #                         shape=input.shape,
-    #                         mean=mean,
-    #                         roimask=input.roimask,
-    #                         timecourses=projection.eig_mix.T,
-    #                         noise_components=projection.noise,
-    #                         lag1=projection.lag1_full,
-    #                         lag1_full=projection.lag1_full,
-    #                         cutoff=projection.cutoff,
-    #                         svd_cutoff=projection.svd_cutoff,
-    #                         svd_multiplier=config.svd_multiplier,
-    #                         increased_cutoff=projection.increased_cutoff)
-
-    # components.save_creation_metadata(projector=config.projector, 
-    #                                       estimator=config.estimator, 
-    #                                       n_components=projection.n_components, 
-    #                                       time_elapsed=t)
     
     components = {}
     ## Projection data (inherited from pySEAS)
@@ -475,7 +455,7 @@ def projection_loop(vector: np.ndarray,
     '''
     # Estimate n_components if necessary
     if config.estimator is not None and config.n_components is None:
-        n_components, w_init = estimate_n_components(
+        n_components, u = estimate_n_components(
                 vector, 
                 config.svd_multiplier,
                 config.estimator,
@@ -492,7 +472,7 @@ def projection_loop(vector: np.ndarray,
     increased_cutoff = 0
     while underdecomposed:
         if w_init is not None:
-            w_init = w_init[:n_components, :n_components]
+            w_init = u[:n_components, :n_components].astype('float64')
         eig_vec, eig_mix = projector.project(vector, n_components, w_init)
 
         # Calculate noise
@@ -1168,9 +1148,8 @@ def estimate_n_components(vector: np.ndarray,
     # approximate point of transition to linearity in tail of ev components.
     cross_1 = approximate_svd_linearity_transition(ev)
     n_components = cross_1 * svd_multiplier
-    w_init = u[:n_components, :n_components].astype('float64')
     
-    return n_components, w_init
+    return n_components, u
 
 
 def approximate_svd_linearity_transition(eig_val: np.ndarray):
@@ -1305,7 +1284,7 @@ def validate_projection(projection: Projection) -> Tuple[bool, int, int]:
         
         n_components = projection.n_components
         noise = projection.noise
-        frames = projection.eig_mix.shape[1]
+        frames = projection.eig_mix.shape[0]
         increased_cutoff = projection.increased_cutoff
 
         assert noise.size == n_components, \
