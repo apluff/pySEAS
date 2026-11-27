@@ -189,6 +189,12 @@ def project(vector: np.ndarray,
         components['lag1_full'] = lag_n_autocorr(eig_mix.T, 1)
         components['svd_multiplier'] = svd_multiplier
 
+        ev_sort = np.argsort(eig_mix.std(axis=0))
+        eig_vec = eig_vec[:, ev_sort][:, ::-1]
+        eig_mix = eig_mix[:, ev_sort][:, ::-1]
+        noise = noise[ev_sort][::-1]
+        components['lag1_full'] = components['lag1_full'][ev_sort][::-1]
+
         print('Cropping excess noise components')
         components['svd_cutoff'] = n_components
         reduced_n_components = int((noise.size - noise.sum()) * 1.25)
@@ -198,18 +204,11 @@ def project(vector: np.ndarray,
         if crop_excess_noise:
             if reduced_n_components < n_components:
                 print('Cropping', n_components, 'to', reduced_n_components)
-
-                ev_sort = np.argsort(eig_mix.std(axis=0))
-                eig_vec = eig_vec[:, ev_sort][:, ::-1]
-                eig_mix = eig_mix[:, ev_sort][:, ::-1]
-                noise = noise[ev_sort][::-1]
-
                 eig_vec = eig_vec[:, :reduced_n_components]
                 eig_mix = eig_mix[:, :reduced_n_components]
                 n_components = reduced_n_components
                 noise = noise[:reduced_n_components]
 
-                components['lag1_full'] = components['lag1_full'][ev_sort][::-1]
             else:
                 print('Less than 75% signal.  Not cropping excess noise.')
         else:
