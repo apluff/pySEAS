@@ -215,8 +215,20 @@ def project(vector: np.ndarray,
         else:
             print('Noise retention enabled. Not cropping excess noise.')
 
+        # Track component orientation and ensure positive spatial patterns
+        flipped = np.ones(n_components)
+        for i in range(n_components):
+            # Find the index of maximum absolute value
+            max_idx = np.argmax(np.abs(eig_vec[:, i]))
+            # If that maximum value is negative, flip the component
+            if eig_vec[max_idx, i] < 0:
+                eig_vec[:, i] *= -1
+                eig_mix[:, i] *= -1
+                flipped[i] = -1
+
         components['noise_components'] = noise
         components['cutoff'] = cutoff
+        components['flipped'] = flipped
         t = timer() - t0
         print('Independent Component Analysis took: {0} sec'.format(t))
 
