@@ -461,6 +461,7 @@ def projection_loop(vector: np.ndarray,
                 config.svd_multiplier,
                 config.estimator,
                 )
+        w_init = u[:n_components, :n_components]
         svd_cutoff = n_components
         if config.random_init:
             w_init = None

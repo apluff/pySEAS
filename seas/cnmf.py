@@ -60,6 +60,7 @@ def derive_nmf_mask(components: dict) -> np.ndarray:
     try:
         thresh_vec = components['thresh_vec']
     except KeyError:
+        print("No dynamic thresholds found, computing thresh_vec.")
         thresh = apply_dynamic_thresholds(components)
         components.update(thresh)
         thresh_vec = components['thresh_vec']
@@ -69,8 +70,14 @@ def derive_nmf_mask(components: dict) -> np.ndarray:
 
     # Double computation here, abstract?
     signal_components = ~artifact_components.astype(np.bool)
-    thresh_masks = thresh_vec[:, signal_components].astype(np.uint8)
-    thresh_union = np.sum(thresh_masks, axis=1).astype(np.bool)
+    #print(f"signal_components is: {signal_components}")
+    #print(np.unique(signal_components))
+    #thresh_masks = thresh_vec[:, signal_components].astype(np.uint8)
+    #print(f"thresh_masks is: {thresh_masks}")
+    #print(np.unique(thresh_masks))
+    thresh_masks = thresh_vec[:, signal_components].astype(np.bool)
+    thresh_union = np.any(thresh_masks, axis=1)
+    #thresh_union = np.sum(thresh_masks, axis=1).astype(np.bool)
     nmf_mask = thresh_union.astype(np.uint8)
     maskind = np.where(roimask.flat == 1)
     eigenbrain = np.empty(roimask.shape)
@@ -82,6 +89,8 @@ def derive_nmf_mask(components: dict) -> np.ndarray:
 
 def prep_nmf_input(components: dict) -> Input:
     nmf_mask = derive_nmf_mask(components)
+    plt.imshow(nmf_mask)
+    plt.show()
     # Explicit rebuild of ICA decomposition (remove noise manually if needed)
     rebuilt = rebuild(components, apply_mean_filter=False, include_noise=True)
     t, y, x = rebuilt.shape
@@ -146,9 +155,13 @@ def prep_nmf_init(components: dict) -> tuple:
 
 
 def generate_union_component(H_init: np.ndarray) -> np.ndarray:
-    thresh_masks = H_init.astype(np.uint8)
-    thresh_union = np.sum(thresh_masks, axis=0).astype(np.bool)
-    union_component = thresh_union.astype(np.float32)
+    #thresh_masks = H_init.astype(np.uint8)
+    thresh_masks = H_init.astype(np.bool)
+    #thresh_union = np.sum(thresh_masks, axis=0).astype(np.bool)
+    thresh_union = np.any(thresh_masks, axis=0)
+    union_component = np.zeros_like(thresh_union)
+    union_component[thresh_union] = 1
+    union_component = union_component.astype(np.float32)
     print(f"union_component is: {union_component}")
     print(f"union_component elements include: {np.unique(union_component)}")
 

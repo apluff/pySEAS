@@ -3,13 +3,13 @@ import numpy as np
 import seas.hdf5manager
 from seas.cnmf import compile_rastermap_data
 
-TEST_DIR="/home/apluff/dev/test_data/"
+TEST_DIR="/scratch/user/s4296607/"
 TEST_INPATH = (TEST_DIR + 
-    "sub-201_ses-01_age-P34_rec-baseline_run-01_comp-014_crop-RH_cnmf-filtered.hdf5")
+    "sub-146_ses-02_age-P39_rec-baseline_run-01_comp-019_crop-LH_cnmf-filtered_algo-picard_n-100.hdf5")
 TEST_TIMEOUT = (TEST_DIR + 
-    "sub-201_ses-01_age-P34_rec-baseline_run-01_comp-014_crop-RH_rastermap-timeseries_lpf-1.npy")
+    "sub-146_ses-02_age-P39_rec-baseline_run-01_comp-019_crop-LH_algo-picard_n-100_rastermap-timeseries_lpf-1.npy")
 TEST_LOCOUT = (TEST_DIR + 
-    "sub-201_ses-01_age-P34_rec-baseline_run-01_comp-014_crop-RH_rastermap-locations_lpf-1.npy")
+    "sub-146_ses-02_age-P39_rec-baseline_run-01_comp-019_crop-LH_algo-picard_rastermap-locations_lpf-1.npy")
 
 
 def load_data(inpath: str) -> dict:

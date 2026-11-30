@@ -17,7 +17,7 @@ from seas.ica import (
 )
 
 
-def plot_component(components: dict, index: List[int]) -> None:
+def plot_component(components: dict, prefix: str, index: List[int]) -> None:
     # Localise our data
     eig_vec = components['eig_vec']
     timecourses = components['timecourses']
@@ -37,7 +37,7 @@ def plot_component(components: dict, index: List[int]) -> None:
         ax4.ticklabel_format(axis='x', style='sci', scilimits=(0, 0))
         fig.suptitle("Component index=" + str(i))
         #plt.show()
-        plt.savefig("/home/apluff/dev/test_data/fig_out/sub-201_base1_nmfcomp-" + str(i) + ".png")
+        plt.savefig("/scratch/user/s4296607/component_plots/" + prefix + "/" + prefix + "_comp-" + str(i) + ".png")
 
 
 def plot_pixel_variance(video_data: np.ndarray, roimask: np.ndarray) -> None:
